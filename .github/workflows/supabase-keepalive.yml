@@ -1,0 +1,24 @@
+name: Supabase availability check
+on:
+  schedule:
+    - cron: '17 0,8,16 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/supabase-keepalive.yml'
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read-only database availability check
+        env:
+          SUPABASE_URL: https://fxgvswhipadpmmdmokyo.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_dfQUtQ8yLi0y-fX-rHCx2w_LUgpRdEd
+        run: |
+          curl --fail --silent --show-error --retry 2 --max-time 20 \
+            --output /dev/null \
+            --header "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            "$SUPABASE_URL/rest/v1/meters?select=*&limit=0"
+          echo "Database API responded successfully."
